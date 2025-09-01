@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Todo App with Bulk Edit</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  </head>
+  <body class="bg-gray-100 min-h-screen">
+    <div id="root"></div>
+    <script type="text/babel">
+      function Navbar() {
+        return (
+          <nav className="flex items-center justify-between bg-blue-600 p-4 text-white">
+            <div className="font-bold">Sleeping Duck 🦆</div>
+            <div className="ml-auto flex gap-4">
+              <button className="hover:underline">Home</button>
+              <button className="hover:underline">About</button>
+              <button className="hover:underline">User</button>
+            </div>
+          </nav>
+        );
+      }
+
+      function TodoItem({ item, index, toggleItem, selected, toggleSelect }) {
+        return (
+          <div className="flex items-center justify-between bg-white p-3 rounded shadow">
+            <input
+              type="checkbox"
+              checked={selected.includes(index)}
+              onChange={() => toggleSelect(index)}
+            />
+
+            <span
+              className={`cursor-pointer flex-1 ml-3 ${
+                item.complete ? "text-gray-500 line-through" : ""
+              }`}
+              onClick={() => toggleItem(index)}
+            >
+              {item.text}
+            </span>
+
+            {item.complete && (
+              <span className="text-green-600 font-bold ml-2">✔</span>
+            )}
+          </div>
+        );
+      }
+
+      function BulkMenu({ selectedItems, bulkUpdate }) {
+        if (selectedItems.length === 0) return null;
+
+        const allComplete = selectedItems.every((item) => item.complete);
+        const allIncomplete = selectedItems.every((item) => !item.complete);
+
+        return (
+          <div className="fixed bottom-0 left-0 right-0 bg-gray-800 text-white p-4 flex justify-center gap-4">
+            {!allComplete && (
+              <button
+                onClick={() => bulkUpdate(true)}
+                className="bg-green-600 px-4 py-2 rounded"
+              >
+                Mark Complete
+              </button>
+            )}
+            {!allIncomplete && (
+              <button
+                onClick={() => bulkUpdate(false)}
+                className="bg-yellow-500 px-4 py-2 rounded"
+              >
+                Mark Incomplete
+              </button>
+            )}
+          </div>
+        );
+      }
+
+      function App() {
+        const initialTasks = Array.from({ length: 34 }, (_, i) => ({
+          text: `To-do: ${i + 1}`,
+          complete: i % 5 === 0,
+        }));
+
+        const [items, setItems] = React.useState(initialTasks);
+        const [selected, setSelected] = React.useState([]);
+
+        function toggleItem(index) {
+          setItems((prev) =>
+            prev.map((item, i) =>
+              i === index ? { ...item, complete: !item.complete } : item
+            )
+          );
+        }
+
+        function toggleSelect(index) {
+          setSelected((prev) =>
+            prev.includes(index)
+              ? prev.filter((i) => i !== index)
+              : [...prev, index]
+          );
+        }
+
+        function bulkUpdate(toComplete) {
+          setItems((prev) =>
+            prev.map((item, i) =>
+              selected.includes(i) ? { ...item, complete: toComplete } : item
+            )
+          );
+          setSelected([]); // clearing after bulk udate
+        }
+
+        function markAll(toComplete) {
+          setItems((prev) =>
+            prev.map((item) => ({ ...item, complete: toComplete }))
+          );
+          setSelected([]);
+        }
+
+        return (
+          <div>
+            <div className="bg-yellow-100 border border-yellow-300 p-6 m-4 rounded shadow text-gray-800">
+              <h1 className="text-2xl font-bold mb-2">
+                Sleeping Duck Tech Test
+              </h1>
+              <p className="mb-2">
+                This test is designed to test your fundamental React and CSS
+                ability. There is no time limit. If you have any questions,
+                please don’t hesitate to ask.
+              </p>
+              <p className="mb-2">
+                <strong>Getting started:</strong> Download this self-contained
+                HTML file. This HTML file contains all the code to run the test
+                and should open in any modern browser.
+              </p>
+              <p className="mb-2">
+                See the simple app below, and the instructions below that. Edit
+                this file to modify the app and provide answers to the questions
+                as instructed, and return the edited file as your submission.
+              </p>
+            </div>
+
+            <Navbar />
+
+            <div className="flex justify-center gap-4 m-4">
+              <button
+                onClick={() => markAll(true)}
+                className="bg-green-600 text-white px-4 py-2 rounded shadow"
+              >
+                Mark All Complete
+              </button>
+              <button
+                onClick={() => markAll(false)}
+                className="bg-yellow-500 text-white px-4 py-2 rounded shadow"
+              >
+                Mark All Incomplete
+              </button>
+            </div>
+
+            <div className="p-4 pb-24">
+              <div className="grid sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {items.map((item, index) => (
+                  <TodoItem
+                    key={index}
+                    item={item}
+                    index={index}
+                    toggleItem={toggleItem}
+                    selected={selected}
+                    toggleSelect={toggleSelect}
+                  />
+                ))}
+              </div>
+            </div>
+
+            <BulkMenu
+              selectedItems={selected.map((i) => items[i])}
+              bulkUpdate={bulkUpdate}
+            />
+          </div>
+        );
+      }
+
+      ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+    </script>
+    <!-- ========== Test Questions & Answers ========== -->
+
+    <section class="p-6 bg-white shadow m-6 rounded">
+      <h2 class="text-xl font-bold mb-4">Test Questions & Answers</h2>
+      <h3 class="font-semibold text-xl underline">Part 1</h3>
+      <br />
+      <p classname=" mb-4">
+        <strong>Question 1:</strong> Why would I have passed a function to
+        setItems, rather than an array?
+      </p>
+      <p class="mb-4 mt-2">
+        <b>ANSWER : </b> Because React state updates are asynchronous, passing a
+        function ensures I always get the most up-to-date version of the state.
+        If multiple updates happen quickly, the function form avoids bugs where
+        I might overwrite changes by accident.
+      </p>
+
+      <p>
+        <strong>Question 2:</strong> What could be the reason for me mapping
+        over the entire array rather than modify the array directly? Are there
+        any possible reasons for using the object spread syntax within the loop?
+      </p>
+      <p class="mb-4 mt-2">
+        <b>ANSWER : </b> Directly changing the array mutates state, which React
+        won’t detect properly. By mapping, I return a new array with the updated
+        item, which keeps state immutable. The object spread syntax
+        (<code>{...item}</code>) makes sure I create a fresh object with all the
+        existing properties, so React sees a change and re-renders correctly.
+      </p>
+
+      <h3 class="font-semibold text-xl underline">Part 2</h3>
+      <br />
+      <p>
+        <strong>Question 3:</strong> Currently, we use the array index as the
+        way to know what to-do item we are toggling, as well as using them for
+        the key prop when rendering the list. What drawbacks (if any) does this
+        have and how would you solve them?
+      </p>
+
+      <p class="mb-4 mt-2">
+        <b>ANSWER : </b> Using the index as a key can cause problems if the list
+        changes — for example, adding, removing, or reordering items. React
+        might mix up which item is which, leading to incorrect toggles or UI
+        glitches. A better approach is to give each todo a unique id (like a
+        UUID), and use that id both for the key and for toggling the correct
+        item.
+      </p>
+    </section>
+  </body>
+</html>
